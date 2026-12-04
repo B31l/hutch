@@ -1,0 +1,15 @@
+<!-- 다운로드 형식·비트레이트와 사용자 PC의 도구 경로를 관리한다. -->
+<script setup lang="ts">
+import {onMounted,ref} from 'vue';
+import {invoke} from '@tauri-apps/api/core';
+import {open} from '@tauri-apps/plugin-dialog';
+import {notify} from '../../composables/useNotifications';
+type Settings={bitrate:number;ytDlp:string;ffmpeg:string};const settings=ref<Settings>({bitrate:256,ytDlp:'',ffmpeg:''}),busy=ref(false);
+async function load(){try{settings.value=await invoke<Settings>('download_settings',{bitrate:null,ytDlp:null,ffmpeg:null});}catch(e){notify(String(e),'error');}}
+async function bitrate(event:Event){try{settings.value=await invoke<Settings>('download_settings',{bitrate:Number((event.target as HTMLSelectElement).value),ytDlp:null,ffmpeg:null});}catch(e){notify(String(e),'error');}}
+async function updateTool(){if(busy.value)return;busy.value=true;try{settings.value=await invoke<Settings>('download_update_tool');notify('yt-dlp 업데이트 완료');}catch(e){notify(String(e),'error');}finally{busy.value=false;}}
+async function choose(tool:'ytDlp'|'ffmpeg'){if(busy.value)return;busy.value=true;try{const path=await open({directory:false,multiple:false,filters:[{name:'실행 파일',extensions:['exe']}]});if(typeof path==='string')settings.value=await invoke<Settings>('download_settings',{bitrate:null,ytDlp:tool==='ytDlp'?path:null,ffmpeg:tool==='ffmpeg'?path:null});}catch(e){notify(String(e),'error');}finally{busy.value=false;}}
+onMounted(load);
+</script>
+<template><section class="download-settings"><h1>다운로드</h1><dl><dt>형식</dt><dd>MP3</dd><dt>비트레이트</dt><dd><select aria-label="다운로드 비트레이트" :value="settings.bitrate" @change="bitrate"><option :value="192">192 kbps</option><option :value="256">256 kbps</option><option :value="320">320 kbps</option></select></dd><dt>동시 다운로드</dt><dd>4곡</dd></dl><h2>다운로드 도구</h2><button :disabled="busy" @click="updateTool">{{busy?'도구 작업 중':'yt-dlp 설치 / 업데이트'}}</button><div v-for="tool in ['ytDlp','ffmpeg'] as const" :key="tool" class="tool"><strong>{{tool==='ytDlp'?'yt-dlp':'ffmpeg'}}</strong><span :title="settings[tool]">{{settings[tool]||'실행 파일 없음'}}</span><button :disabled="busy" @click="choose(tool)">파일 선택</button></div></section></template>
+<style scoped>h1{font-size:var(--font-size-section);margin:0 0 16px}h2{font-size:var(--font-size-body);font-weight:400;margin:24px 0 8px}dl{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px;margin:0}dt{color:var(--color-muted)}dd{margin:0}select,button{height:24px;font:inherit;padding:0 8px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text)}.tool{display:flex;gap:8px;align-items:center;min-height:32px;border-bottom:1px solid var(--color-border)}.tool strong{width:64px;font-weight:400}.tool span{min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--font-size-small);color:var(--color-muted)}.tool button{flex-shrink:0}button:hover:not(:disabled){background:var(--palette-subtle)}</style>

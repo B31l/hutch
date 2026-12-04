@@ -1,0 +1,11 @@
+<!-- 삭제·편입 확인은 메인 화면 중앙에서 취소/확인 순서로 표시한다. -->
+<script setup lang="ts">
+import {nextTick,onMounted,onBeforeUnmount,ref} from 'vue';
+defineProps<{title:string;busy?:boolean}>();
+const emit=defineEmits<{cancel:[];confirm:[]}>();
+const root=ref<HTMLElement|null>(null);let origin:HTMLElement|null=null;
+onMounted(()=>{origin=document.activeElement as HTMLElement;void nextTick(()=>root.value?.querySelector<HTMLButtonElement>('button')?.focus());});onBeforeUnmount(()=>{if(origin?.isConnected)origin.focus({preventScroll:true});});
+function trap(e:KeyboardEvent){if(e.key!=='Tab')return;const items=[...root.value!.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];if(!items.length){e.preventDefault();return;}if(e.shiftKey&&document.activeElement===items[0]){e.preventDefault();items.at(-1)?.focus();}else if(!e.shiftKey&&document.activeElement===items.at(-1)){e.preventDefault();items[0]?.focus();}}
+</script>
+<template><Teleport to="body"><div class="confirm-backdrop" @click.self="!busy&&emit('cancel')"><section ref="root" class="confirm" role="dialog" aria-modal="true" :aria-label="title" @keydown="trap" @keydown.esc.stop.prevent="!busy&&emit('cancel')"><header>{{title}}</header><main><slot/></main><footer><button :disabled="busy" @click="emit('cancel')">취소</button><button class="danger" :disabled="busy" @click="emit('confirm')">확인</button></footer></section></div></Teleport></template>
+<style scoped>.confirm-backdrop{position:fixed;inset:40px 0 0;z-index:200;display:grid;place-items:center;padding:16px;background:var(--color-cover-scrim)}.confirm{width:min(440px,100%);border:1px solid var(--color-border);background:var(--color-surface)}header{padding:8px 12px;border-bottom:1px solid var(--color-border);font-size:var(--font-size-body)}main{padding:12px;white-space:pre-line;font-size:var(--font-size-body);overflow-wrap:anywhere}footer{display:flex;justify-content:flex-end;gap:8px;padding:8px 12px;border-top:1px solid var(--color-border)}button{font:inherit;height:24px;padding:0 12px;border:1px solid var(--color-border);color:var(--color-text);background:transparent}button:hover:not(:disabled){background:var(--palette-subtle)}.danger{border-color:var(--color-danger);background:var(--color-danger);color:var(--palette-white)}.danger:hover:not(:disabled){background:var(--color-danger)}button:disabled{opacity:.45}</style>

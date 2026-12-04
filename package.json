@@ -1,0 +1,37 @@
+{
+  "name": "hutch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@1.22.22",
+  "scripts": {
+    "desktop": "tauri dev --config src-tauri/tauri.dev.conf.json",
+    "dev": "vite",
+    "check": "vue-tsc --noEmit",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "desktop:build": "tauri build --no-bundle",
+    "check:rust": "cargo check --locked --manifest-path src-tauri/Cargo.toml",
+    "test:rust": "cargo test --locked --lib --manifest-path src-tauri/Cargo.toml -- --test-threads=1",
+    "test:scroll": "yarn build && python tests/hutch-main-scroll-ui.py",
+    "local:build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-local.ps1",
+    "local:install": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/install-local.ps1",
+    "local:backup": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-backup.ps1 -Action backup -Profile production",
+    "local:restore": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-backup.ps1 -Action restore -Profile production",
+    "local:version": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/set-version.ps1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "2.12.4",
+    "@tauri-apps/plugin-dialog": "2.8.3",
+    "@tauri-apps/plugin-fs": "2.7.1",
+    "@tauri-apps/plugin-opener": "2.7.2",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4",
+    "@vitejs/plugin-vue": "6.0.10",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vue-tsc": "3.3.13"
+  }
+}

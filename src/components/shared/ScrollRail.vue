@@ -1,0 +1,34 @@
+<!-- ULLIM의 눈금·호버 확장·위치 미리보기를 오른쪽 오버레이로 표시한다. -->
+<script setup lang="ts">
+import {computed,nextTick,onBeforeUnmount,ref,watch} from 'vue';
+const props=withDefaults(defineProps<{viewport:HTMLElement|null;entries?:{name:string}[];rowHeight?:number;topInset?:number;bottomInset?:number;fixedLayout?:boolean;columns?:number;offset?:number;label?:string}>(),{rowHeight:30,topInset:0,bottomInset:0,fixedLayout:false,columns:1,offset:0,label:'스크롤 위치'});
+const gutter=ref<HTMLElement|null>(null),rail=ref<HTMLElement|null>(null),height=ref(0),center=ref(0),top=ref(0),maximum=ref(0),viewHeight=ref(0),hover=ref<number|null>(null),dragging=ref(false),previewY=ref(0);
+const visible=computed(()=>maximum.value>1&&height.value>0);
+const ticks=computed(()=>Math.max(2,Math.floor(height.value/9)));
+const active=computed(()=>Math.round((maximum.value?top.value/maximum.value:0)*(ticks.value-1)));
+const index=computed(()=>Math.round((hover.value??0)*Math.max(0,(props.entries?.length??1)-1)));
+const position=computed(()=>props.entries?.length?Math.min(props.entries.length,Math.floor(top.value/props.rowHeight)*props.columns+1)+props.offset:Math.round(maximum.value?top.value/maximum.value*100:0));
+function mark(i:number){const p=i/Math.max(1,ticks.value-1),distance=hover.value===null?Infinity:Math.abs(i-hover.value*(ticks.value-1)),near=Math.max(0,1-distance/4),highlight=hover.value===null?i===active.value:i===Math.round(hover.value*(ticks.value-1));return{top:`${p*100}%`,width:`${8+19*near**1.7}px`,opacity:highlight?1:(.55+.2*near)*Math.min(1,p/.08,(1-p)/.08),backgroundColor:highlight?'var(--color-accent)':'var(--color-muted)'};}
+function measure(){const e=props.viewport;if(!e)return;top.value=e.scrollTop;maximum.value=Math.max(0,e.scrollHeight-e.clientHeight);viewHeight.value=e.clientHeight;const available=Math.max(0,e.clientHeight-props.bottomInset);height.value=Math.min(320,Math.max(0,available-props.topInset-48));center.value=props.topInset+(available-props.topInset)/2-8;if(props.fixedLayout){
+ const reference=e.closest<HTMLElement>('.workspace'),parent=gutter.value?.offsetParent as HTMLElement|null;
+ if(reference&&parent){const style=getComputedStyle(reference),head=parseFloat(style.getPropertyValue('--scroll-layout-header'))||72,foot=parseFloat(style.getPropertyValue('--scroll-layout-footer'))||144;
+ const available=Math.max(0,reference.clientHeight-foot);height.value=Math.min(320,Math.max(0,available-head-48));center.value=reference.getBoundingClientRect().top-parent.getBoundingClientRect().top+head+(available-head)/2-8;}
+ }if(!visible.value)hover.value=null;}
+let resize:ResizeObserver|undefined,mutation:MutationObserver|undefined,frame=0;
+function schedule(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;measure();});}
+watch(()=>props.viewport,(e,old)=>{old?.removeEventListener('scroll',measure);resize?.disconnect();mutation?.disconnect();if(!e)return;e.addEventListener('scroll',measure,{passive:true});resize=new ResizeObserver(schedule);resize.observe(e);mutation=new MutationObserver(schedule);mutation.observe(e,{childList:true,subtree:true,characterData:true});void nextTick(measure);},{immediate:true,flush:'post'});
+watch(()=>[props.entries,props.topInset,props.bottomInset,props.fixedLayout],()=>{hover.value=null;void nextTick(measure);},{flush:'post'});
+function move(event:PointerEvent){if(!rail.value||!props.viewport)return;const r=rail.value.getBoundingClientRect();hover.value=Math.max(0,Math.min(1,(event.clientY-r.top)/Math.max(1,r.height)));previewY.value=Math.max(8,Math.min(event.clientY-18,window.innerHeight-48));if(dragging.value)props.viewport.scrollTop=hover.value*maximum.value;}
+function down(event:PointerEvent){if(event.button!==0)return;event.preventDefault();dragging.value=true;rail.value?.setPointerCapture(event.pointerId);move(event);}
+function end(event:PointerEvent){dragging.value=false;if(rail.value?.hasPointerCapture(event.pointerId))rail.value.releasePointerCapture(event.pointerId);const r=rail.value?.getBoundingClientRect();if(!r||event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)hover.value=null;}
+function key(event:KeyboardEvent){const e=props.viewport;if(!e)return;const destinations:Record<string,number>={ArrowUp:top.value-props.rowHeight,ArrowDown:top.value+props.rowHeight,PageUp:top.value-viewHeight.value+props.topInset,PageDown:top.value+viewHeight.value-props.topInset,Home:0,End:maximum.value};if(event.key==='Escape'){hover.value=null;return;}if(event.key in destinations){event.preventDefault();hover.value=null;e.scrollTop=destinations[event.key]!;}}
+function wheel(event:WheelEvent){if(!props.viewport)return;event.preventDefault();props.viewport.scrollTop+=event.deltaY*(event.deltaMode===1?props.rowHeight:event.deltaMode===2?viewHeight.value:1);}
+onBeforeUnmount(()=>{props.viewport?.removeEventListener('scroll',measure);resize?.disconnect();mutation?.disconnect();cancelAnimationFrame(frame);});
+</script>
+<template>
+ <div ref="gutter" class="scroll-gutter"><div v-if="visible" ref="rail" class="scroll-rail" :style="{height:height+'px',top:center+'px'}" role="scrollbar" aria-orientation="vertical" :aria-label="label" :aria-valuemin="entries?.length?offset+1:0" :aria-valuemax="entries?.length?offset+entries.length:100" :aria-valuenow="position" tabindex="0" @pointerdown="down" @pointermove="move" @pointerup="end" @pointercancel="dragging=false;hover=null" @pointerleave="!dragging&&(hover=null)" @blur="!dragging&&(hover=null)" @keydown="key" @wheel="wheel"><span v-for="i in ticks" :key="i" class="tick" :style="mark(i-1)" aria-hidden="true"/></div></div>
+ <Teleport to="body"><div v-if="visible&&hover!==null" class="scroll-preview" role="tooltip" :style="{top:previewY+'px'}"><small>{{entries?.length?offset+index+1:Math.round(hover*100)+'%'}}</small><span v-if="entries?.length">{{entries[index]?.name}}</span></div></Teleport>
+</template>
+<style scoped>
+.scroll-gutter{position:absolute;right:8px;top:8px;bottom:8px;width:28px;background:transparent;pointer-events:none;z-index:5}.scroll-rail{position:absolute;left:0;right:0;transform:translateY(-50%);pointer-events:auto;touch-action:none;cursor:pointer;outline:none}.tick{position:absolute;right:4px;height:2px;pointer-events:none;transition:width 120ms ease-out,opacity 120ms ease-out}.scroll-preview{position:fixed;right:44px;z-index:75;display:flex;gap:12px;width:max-content;max-width:calc(100vw - 48px);padding:8px 12px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text);pointer-events:none;font-size:var(--font-size-body);line-height:18px}.scroll-preview small{color:var(--color-muted);font-size:var(--font-size-small);flex-shrink:0}.scroll-preview>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}@media(prefers-reduced-motion:reduce){.tick{transition:none}}
+</style>

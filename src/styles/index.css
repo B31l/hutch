@@ -1,0 +1,48 @@
+/* 전역 초기화와 공통 글꼴. 개별 배치·간격은 컴포넌트의 style에 작성한다. */
+@import "./tokens.css";
+
+:root {
+  color-scheme: light;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  user-select: none;
+  font-family: "Consolas", "Noto Sans KR", "Noto Sans", monospace;
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  color: var(--color-text);
+  background: var(--color-background);
+}
+
+input, textarea, [contenteditable="true"] {
+  user-select: text;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  border-radius: 0;
+}
+
+/* 선택과 포커스는 색 대비로 표시한다. */
+::selection { background: var(--color-accent); color: var(--color-on-accent); }
+
+button:focus-visible, summary:focus-visible { outline: 1px solid var(--color-accent); outline-offset: -2px; }
+
+/* 보조 스크롤 영역은 같은 방향 표시를 사용한다. 기본 스크롤바는 노출하지 않는다. */
+.scroll-fade{scrollbar-width:none}
+.scroll-fade::-webkit-scrollbar{display:none}
+.scroll-fade[data-scroll-up="true"][data-scroll-down="false"]{mask-image:linear-gradient(to bottom,transparent,var(--palette-ink) 16px)}
+.scroll-fade[data-scroll-up="false"][data-scroll-down="true"]{mask-image:linear-gradient(to top,transparent,var(--palette-ink) 16px)}
+.scroll-fade[data-scroll-up="true"][data-scroll-down="true"]{mask-image:linear-gradient(to bottom,transparent,var(--palette-ink) 16px,var(--palette-ink) calc(100% - 16px),transparent)}

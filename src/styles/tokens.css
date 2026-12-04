@@ -1,0 +1,57 @@
+/* GitHub Light Default 기반 팔레트. 색상·글씨 크기의 정의는 이 파일에만 둔다. */
+:root {
+  --palette-white: #ffffff;
+  --palette-canvas: #f6f8fa;
+  --palette-subtle: #f0f3f6;
+  --palette-border: #d0d7de;
+  --palette-muted: #656d76;
+  --palette-ink: #1f2328;
+  --palette-blue: #795b9e;
+  --palette-red: #cf222e;
+  --palette-green: #1a7f37;
+  --palette-orange: #bc4c00;
+
+  --color-background: var(--palette-white);
+  --color-surface: var(--palette-white);
+  --color-cover-mixed-bg: var(--palette-ink);
+  --color-cover-mixed-text: color-mix(in srgb, var(--color-accent) 55%, var(--palette-white));
+  --color-mixed-value: var(--color-accent);
+  --color-cover-scrim: color-mix(in srgb, var(--palette-ink) 60%, transparent);
+  --color-text: var(--palette-ink);
+  --color-muted: var(--palette-muted);
+  --color-border: var(--palette-border);
+  --color-selected: color-mix(
+    in srgb,
+    var(--palette-blue) 14%,
+    var(--palette-white)
+  );
+  --color-disabled: color-mix(
+    in srgb,
+    var(--palette-muted) 55%,
+    var(--palette-white)
+  );
+  --color-border-strong: var(--palette-border);
+  --color-search-match: color-mix(in srgb, var(--color-accent) 24%, var(--palette-white));
+  --color-accent: var(--palette-blue);
+  --color-on-accent: var(--palette-white);
+  --color-danger: var(--palette-red);
+  --color-success: var(--palette-green);
+  --color-warning: var(--palette-orange);
+
+  --line-height-body: 20px;
+  --line-height-small: 16px;
+  --line-height-heading: 24px;
+
+  --font-size-section: 16px;
+  --font-size-brand: 13px;
+  --font-size-small: 11px;
+  --font-size-body: 13px;
+  --font-size-heading: 20px;
+}
+
+/* 설정의 강조색 후보. 공통 상태 색과 분리한다. */
+[data-accent="amber"]{--palette-blue:#a66a16}
+[data-accent="orange"]{--palette-blue:#b85c24}
+[data-accent="teal"]{--palette-blue:#237a78}
+[data-accent="slate"]{--palette-blue:#526fa3}
+[data-accent="violet"]{--palette-blue:#795b9e}

@@ -1,0 +1,20 @@
+{
+  "identifier": "com.hutch.verification",
+  "productName": "HUTCH Verification",
+  "mainBinaryName": "hutch-verification",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "HUTCH Verification",
+        "width": 808,
+        "height": 808,
+        "center": true,
+        "decorations": false,
+        "resizable": false,
+        "maximizable": false,
+        "visible": false
+      }
+    ]
+  }
+}

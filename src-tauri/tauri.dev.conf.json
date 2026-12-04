@@ -1,0 +1,18 @@
+{
+  "identifier": "com.hutch.app.dev",
+  "productName": "HUTCH Development",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "HUTCH 개발",
+        "width": 808,
+        "height": 808,
+        "center": true,
+        "decorations": false,
+        "resizable": false,
+        "maximizable": false
+      }
+    ]
+  }
+}
