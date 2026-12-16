@@ -47,6 +47,6 @@ def main():
   for asset in release.get('assets',[]):
    if asset['name']==file.name:api('/releases/assets/'+str(asset['id']),'DELETE')
   api(release['upload_url'].split('{')[0]+'?name='+urllib.parse.quote(file.name),'POST',file.read_bytes(),'application/octet-stream')
- if not a.draft:api('/releases/'+str(release['id']),'PATCH',{'draft':False,'make_latest':'true'})
+ if not a.draft:release=api('/releases/'+str(release['id']),'PATCH',{'draft':False,'make_latest':'true'})
  print(('초안 준비: 'if a.draft else '배포 완료: ')+release['html_url'])
 if __name__=='__main__':main()
