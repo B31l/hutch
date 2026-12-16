@@ -4,6 +4,7 @@ import {invoke,isTauri} from '@tauri-apps/api/core';
 import {getCurrentWindow} from '@tauri-apps/api/window';
 import {notify} from '../../composables/useNotifications';
 async function minimize(){try{await invoke('player_window_show');}catch(e){notify(String(e),'error');}}
+import UpdateButton from './UpdateButton.vue';
 import CommandInput from './CommandInput.vue';
 const development=import.meta.env.DEV;
 const appWindow=isTauri()?getCurrentWindow():null;
@@ -15,7 +16,7 @@ const appWindow=isTauri()?getCurrentWindow():null;
       HUTCH<span v-if="development" class="development" data-tauri-drag-region>· DEV</span>
     </strong>
     <CommandInput/>
-    <div class="window-controls">
+    <div class="window-controls"><UpdateButton/>
       <button type="button" aria-label="최소화" title="최소화" :disabled="!appWindow" @click="minimize">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 6h10"/></svg>
       </button>

@@ -1,55 +1,69 @@
 {
-  "$schema": "https://schema.tauri.app/config/2",
-  "productName": "HUTCH",
-  "version": "0.1.0",
-  "identifier": "com.hutch.app",
-  "build": {
-    "beforeDevCommand": "yarn dev",
-    "devUrl": "http://127.0.0.1:1435",
-    "beforeBuildCommand": "yarn build",
-    "frontendDist": "../dist"
-  },
-  "app": {
-    "windows": [
-      {
-        "label": "main",
-        "title": "HUTCH",
-        "width": 808,
-        "height": 808,
-        "center": true,
-        "decorations": false,
-        "resizable": false,
-        "maximizable": false
-      }
-    ],
-    "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' asset: http://asset.localhost data: blob:; media-src 'self' asset: http://asset.localhost blob:; frame-src 'none'; connect-src ipc: http://ipc.localhost http://127.0.0.1:1435 ws://127.0.0.1:1435",
-      "assetProtocol": {
-        "enable": true,
-        "scope": []
-      }
-    }
-  },
-  "bundle": {
-    "active": true,
-    "icon": [
-      "icons/icon.ico",
-      "icons/icon.png"
-    ],
-    "targets": [
-      "nsis"
-    ],
-    "createUpdaterArtifacts": false,
-    "windows": {
-      "nsis": {
-        "template": "installer/installer.nsi",
-        "installMode": "currentUser",
-        "languages": [
-          "Korean"
-        ],
-        "displayLanguageSelector": false
-      }
-    }
-  },
-  "mainBinaryName": "hutch-app"
+    "$schema":  "https://schema.tauri.app/config/2",
+    "productName":  "HUTCH",
+    "version":  "0.1.1",
+    "identifier":  "com.hutch.app",
+    "build":  {
+                  "beforeDevCommand":  "yarn dev",
+                  "devUrl":  "http://127.0.0.1:1435",
+                  "beforeBuildCommand":  "yarn build",
+                  "frontendDist":  "../dist"
+              },
+    "app":  {
+                "windows":  [
+                                {
+                                    "label":  "main",
+                                    "title":  "HUTCH",
+                                    "width":  808,
+                                    "height":  808,
+                                    "center":  true,
+                                    "decorations":  false,
+                                    "resizable":  false,
+                                    "maximizable":  false
+                                }
+                            ],
+                "security":  {
+                                 "csp":  "default-src \u0027self\u0027; style-src \u0027self\u0027 \u0027unsafe-inline\u0027; img-src \u0027self\u0027 asset: http://asset.localhost data: blob:; media-src \u0027self\u0027 asset: http://asset.localhost blob:; frame-src \u0027none\u0027; connect-src ipc: http://ipc.localhost http://127.0.0.1:1435 ws://127.0.0.1:1435",
+                                 "assetProtocol":  {
+                                                       "enable":  true,
+                                                       "scope":  [
+
+                                                                 ]
+                                                   }
+                             }
+            },
+    "bundle":  {
+                   "active":  true,
+                   "icon":  [
+                                "icons/icon.ico",
+                                "icons/icon.png"
+                            ],
+                   "targets":  [
+                                   "nsis"
+                               ],
+                   "createUpdaterArtifacts":  true,
+                   "windows":  {
+                                   "nsis":  {
+                                                "template":  "installer/installer.nsi",
+                                                "installMode":  "currentUser",
+                                                "languages":  [
+                                                                  "Korean"
+                                                              ],
+                                                "displayLanguageSelector":  false
+                                            }
+                               }
+               },
+    "mainBinaryName":  "hutch-app",
+    "plugins":  {
+                    "updater":  {
+                                    "endpoints":  [
+                                                      "https://github.com/B31l/hutch/releases/latest/download/latest.json"
+                                                  ],
+                                    "pubkey":  "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDVDNkJBNDQxQzgyNTM0RDgKUldUWU5DWElRYVJyWENzVk14SmdiTGduZDlKS3ZGZ0hpTFZ6QTAwRUFBSSswUVAwT1k5WmF0L2gK",
+                                    "requireSignedVersion":  true,
+                                    "windows":  {
+                                                    "installMode":  "quiet"
+                                                }
+                                }
+                }
 }

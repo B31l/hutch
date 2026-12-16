@@ -2,9 +2,9 @@
 import {ref} from 'vue';
 export const activePage=ref<'files'|'settings'|'history'|'albums'|'artists'|'downloads'>('files');
 export const libraryView=ref<'all'|'recent'|'liked'>('all');
-export const connectionSection=ref<'files'|'appearance'|'downloads'|'player'>('files');
+export const connectionSection=ref<'files'|'appearance'|'downloads'|'player'|'updates'>('files');
 export const query=ref('');
-export function showConnections(section:'files'|'appearance'|'downloads'|'player'){connectionSection.value=section;activePage.value='settings';}
+export function showConnections(section:'files'|'appearance'|'downloads'|'player'|'updates'){connectionSection.value=section;activePage.value='settings';}
 export function showLibrary(kind:'all'|'recent'|'liked'){libraryView.value=kind;activePage.value='files';}
 
 /** 현재 목록의 선택 개수를 상태줄에 표시한다. */

@@ -221,6 +221,7 @@ impl Core {
     /// 긴 파일 읽기는 DB 잠금 밖에서 수행한다. 목록 요청이 태그 읽기를 기다리지 않게 한다.
     fn reconcile(&self) -> Result<Status, String> {
         let _operation = self.operation.lock().map_err(|e| e.to_string())?;
+    crate::updates::ensure_writable()?;
         let Some(root) = self.root()? else {
             return self
                 .status
@@ -858,4 +859,25 @@ mod tests {
         }
         panic!("감시 후 자동 등록이 완료되지 않음");
     }
+}
+
+/// 설치 직전 편집/스캔을 직렬화한다. 다운로드 중이면 종료하지 않고 설치를 거부한다.
+pub(crate) fn with_update_backup(app:&tauri::AppHandle, next:&str, install:impl FnOnce()->Result<(),String>)->Result<(),String>{
+    let service=app.state::<Library>();
+    let _operation=service.core.operation.lock().map_err(|e|e.to_string())?;
+    if app.state::<downloads::Downloads>().active.load(std::sync::atomic::Ordering::SeqCst)>0 {return Err("음악 다운로드가 끝난 뒤 업데이트를 설치하세요.".into())}
+    let db=service.core.db.lock().map_err(|e|e.to_string())?;
+    let pending:i64=db.query_row("SELECT (SELECT COUNT(*) FROM download_blocks WHERE state IN ('queued','queued-playlist','reading','reading-playlist'))+(SELECT COUNT(*) FROM download_items WHERE state IN ('queued','downloading','converting'))",[],|r|r.get(0)).map_err(|e|e.to_string())?;
+    if pending>0 {return Err("음악 다운로드가 끝난 뒤 업데이트를 설치하세요.".into())}
+    drop(db);
+    let root=app.path().app_data_dir().map_err(|e|e.to_string())?;
+    if let Some(backup)=crate::profile_safety::prepare(&root,next)? {
+        for name in ["cache","images",".hutch-downloads"] { let path=root.join(name);if path.is_dir(){copy_update_tree(&path,&backup.join(name))?;} }
+    }
+    install()
+}
+fn copy_update_tree(from:&Path,to:&Path)->Result<(),String>{
+    if std::fs::symlink_metadata(from).map_err(|e|e.to_string())?.file_type().is_symlink(){return Err("백업 대상에 링크가 있어 설치를 중단했습니다.".into())}
+    std::fs::create_dir_all(to).map_err(|e|e.to_string())?;
+    for entry in std::fs::read_dir(from).map_err(|e|e.to_string())?{let entry=entry.map_err(|e|e.to_string())?;let kind=entry.file_type().map_err(|e|e.to_string())?;if kind.is_symlink(){return Err("백업 대상에 링크가 있어 설치를 중단했습니다.".into())}let dst=to.join(entry.file_name());if kind.is_dir(){copy_update_tree(&entry.path(),&dst)?}else{std::fs::copy(entry.path(),&dst).map_err(|e|e.to_string())?;use sha2::{Digest,Sha256};if Sha256::digest(std::fs::read(entry.path()).map_err(|e|e.to_string())?)!=Sha256::digest(std::fs::read(dst).map_err(|e|e.to_string())?){return Err("업데이트 백업 검증 실패".into())}}}Ok(())
 }

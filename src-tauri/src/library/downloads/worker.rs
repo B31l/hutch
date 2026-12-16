@@ -49,6 +49,8 @@ pub(super) fn run(app: tauri::AppHandle) {
     loop {
         let result = (|| -> Result<(), String> {
             let service = app.state::<Library>();
+            let _operation=service.core.operation.lock().map_err(err)?;
+            crate::updates::ensure_writable()?;
             let next:Option<(String,String,String)>=service.core.db.lock().map_err(err)?.query_row("SELECT id,url,state FROM download_blocks WHERE state IN ('queued','queued-playlist') ORDER BY created,rowid LIMIT 1",[],|r|Ok((r.get(0)?,r.get(1)?,r.get(2)?))).optional().map_err(err)?;
             if let Some((id, url, state)) = next {
                 let playlist = state == "queued-playlist";
@@ -70,6 +72,7 @@ pub(super) fn run(app: tauri::AppHandle) {
                     )
                     .map_err(err)?;
                 emit(&app);
+                drop(_operation); // 네트워크 조회 중에는 메타데이터 편집을 막지 않는다.
                 if let Err(e) = enumerate(&app, &id, &url, playlist) {
                     service
                         .core
@@ -91,6 +94,7 @@ pub(super) fn run(app: tauri::AppHandle) {
                         .map_err(err)?;
                     emit(&app);
                 }
+                return Ok(());
             }
             if super::process::space(&app.state::<Downloads>().root)? < 256 * 1024 * 1024 {
                 let changed=service.core.db.lock().map_err(err)?.execute("UPDATE download_blocks SET error='디스크 여유 공간이 부족합니다. 다운로드를 일시 중단합니다.' WHERE state='open' AND error!='디스크 여유 공간이 부족합니다. 다운로드를 일시 중단합니다.'",[]).map_err(err)?;
@@ -365,6 +369,7 @@ fn download(app: &tauri::AppHandle, id: &str) -> Result<(), String> {
     let actual = metadata::read(&path)?;
     let cover = editor::cover(&path)?;
     let _op = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
     let (mut meta, edited, state): (Value, Value, String) = {
         let db = service.core.db.lock().map_err(err)?;
         let row: Option<(String, String, String)> = db

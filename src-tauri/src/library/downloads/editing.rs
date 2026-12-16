@@ -64,6 +64,7 @@ fn value(service: &Library, id: &str, field: &str) -> Result<Value, String> {
 }
 pub(super) fn save(service: &Library, mut edit: editor::Edit) -> Result<Value, String> {
     let _op = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
     if !FIELDS.contains(&edit.field.as_str()) {
         return Err("다운로드 검토에서는 ID3만 편집할 수 있습니다.".into());
     }

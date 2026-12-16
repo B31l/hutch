@@ -476,6 +476,8 @@ LangString choowHowToInstall 0 ""
 {{/each}}
 
 Function .onInit
+  ; 개인용 설치는 마법사를 열지 않고 기본 사용자 경로에 설치한다.
+  SetSilent silent
   ${GetOptions} $CMDLINE "/P" $PassiveMode
   ${IfNot} ${Errors}
     StrCpy $PassiveMode 1
@@ -754,6 +756,11 @@ Section Install
 SectionEnd
 
 Function .onInstSuccess
+  !if "${PRODUCTNAME}" == "HUTCH"
+    ${If} $UpdateMode != 1
+      nsis_tauri_utils::RunAsUser "$INSTDIR\${MAINBINARYNAME}.exe" ""
+    ${EndIf}
+  !endif
   ; Check for `/R` flag only in silent and passive installers because
   ; GUI installer has a toggle for the user to (re)start the app
   ${If} $PassiveMode = 1

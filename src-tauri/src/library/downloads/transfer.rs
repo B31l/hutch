@@ -84,6 +84,7 @@ pub(super) fn import_into(
     progress: impl Fn(usize, usize),
 ) -> Result<ImportResult, String> {
     let _op = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
     let root = service.core.root()?.ok_or("음악 폴더를 연결해 주세요.")?;
     if !Path::new(&root).is_dir() {
         return Err("음악 폴더에 접근할 수 없습니다.".into());
@@ -310,6 +311,7 @@ pub async fn library_trash(app: tauri::AppHandle, ids: Vec<String>) -> Result<us
     tauri::async_runtime::spawn_blocking(move || {
         let service = app.state::<Library>();
         let _op = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
         let mut done = 0;
         for id in ids {
             let row = editor::stored(&service, &id)?;

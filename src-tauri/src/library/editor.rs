@@ -365,6 +365,7 @@ pub(super) fn value_from(row: &Stored, field: &str) -> Result<Value, String> {
 }
 fn apply(service: &Library, edit: Edit, direction: &str) -> Result<Detail, String> {
  let _operation=service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
  apply_locked(service,edit,direction)
 }
 pub(super) fn apply_locked(service: &Library, mut edit: Edit, direction: &str) -> Result<Detail, String> {

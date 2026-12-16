@@ -11,7 +11,7 @@ pub mod transfer;
 mod worker;
 pub struct Downloads {
     root: PathBuf,
-    active: AtomicUsize,
+    pub(super) active: AtomicUsize,
 }
 fn err(e: impl std::fmt::Display) -> String {
     e.to_string()
@@ -326,7 +326,8 @@ pub async fn download_remove(
     ids: Vec<String>,
     block_id: Option<String>,
 ) -> Result<(), String> {
-    tauri::async_runtime::spawn_blocking(move||{let service=app.state::<Library>();let _op=service.core.operation.lock().map_err(err)?;let first:Option<String>=service.core.db.lock().map_err(err)?.query_row("SELECT id FROM download_blocks ORDER BY created,rowid LIMIT 1",[],|r|r.get(0)).optional().map_err(err)?;if first.is_none(){return Ok(())}let block=first.unwrap();if let Some(target)=block_id{if target!=block{return Err("현재 블록만 취소할 수 있습니다.".into())}let rows={let db=service.core.db.lock().map_err(err)?;let mut s=db.prepare("SELECT id FROM download_items WHERE block_id=?1 AND state NOT IN ('imported','removed')").map_err(err)?;s.query_map([&block],|r|r.get::<_,String>(0)).map_err(err)?.collect::<Result<Vec<_>,_>>().map_err(err)?};for id in rows{remove_item(&app,&id,&block)?;}forget_block(&*service.core.db.lock().map_err(err)?,&block)?;}else{for id in ids{remove_item(&app,&id,&block)?;}}emit(&app);Ok(())}).await.map_err(err)?
+    tauri::async_runtime::spawn_blocking(move||{let service=app.state::<Library>();let _op=service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;let first:Option<String>=service.core.db.lock().map_err(err)?.query_row("SELECT id FROM download_blocks ORDER BY created,rowid LIMIT 1",[],|r|r.get(0)).optional().map_err(err)?;if first.is_none(){return Ok(())}let block=first.unwrap();if let Some(target)=block_id{if target!=block{return Err("현재 블록만 취소할 수 있습니다.".into())}let rows={let db=service.core.db.lock().map_err(err)?;let mut s=db.prepare("SELECT id FROM download_items WHERE block_id=?1 AND state NOT IN ('imported','removed')").map_err(err)?;s.query_map([&block],|r|r.get::<_,String>(0)).map_err(err)?.collect::<Result<Vec<_>,_>>().map_err(err)?};for id in rows{remove_item(&app,&id,&block)?;}forget_block(&*service.core.db.lock().map_err(err)?,&block)?;}else{for id in ids{remove_item(&app,&id,&block)?;}}emit(&app);Ok(())}).await.map_err(err)?
 }
 fn remove_item(app: &tauri::AppHandle, id: &str, block: &str) -> Result<(), String> {
     let service = app.state::<Library>();

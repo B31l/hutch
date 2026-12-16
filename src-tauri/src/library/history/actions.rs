@@ -183,6 +183,7 @@ fn prepare_restore_track(
     track: Option<&str>,
 ) -> Result<Preview, String> {
     let _operation = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
     let records = {
         let db = service.core.db.lock().map_err(err)?;
         let mut stmt=db.prepare("SELECT id,track_id,before_json FROM changes WHERE commit_id=?1 AND state IN ('완료','확인 필요') ORDER BY created,rowid").map_err(err)?;
@@ -227,6 +228,7 @@ fn prepare_conflict(
     choices: HashMap<String, String>,
 ) -> Result<Preview, String> {
     let _operation = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
     let row = editor::stored(service, id)?;
     let text = row.conflict.as_ref().ok_or("이미 해결된 충돌입니다.")?;
     let file: Value = serde_json::from_str(text).map_err(err)?;
@@ -353,6 +355,7 @@ fn execute(
         return Err("검토가 만료되었습니다.".into());
     }
     let _operation = service.core.operation.lock().map_err(err)?;
+    crate::updates::ensure_writable()?;
     for target in &plan.targets {
         if fingerprint(service, &target.id)? != target.fingerprint {
             return Err("검토 후 파일 또는 DB가 변경되었습니다. 다시 검토해 주세요.".into());

@@ -1,5 +1,6 @@
 <!-- 음악 폴더 연결과 강조색을 관리하는 설정 페이지. -->
 <script setup lang="ts">
+import UpdateSettings from '../components/settings/UpdateSettings.vue';
 import PlayerSettings from '../components/settings/PlayerSettings.vue';
 import DownloadSettings from '../components/settings/DownloadSettings.vue';
 import ScrollRail from '../components/shared/ScrollRail.vue';
@@ -22,14 +23,14 @@ async function unlinkFolder() { try { await connectFolder(null); } catch (error)
 </script>
 <template>
   <section class="connections" aria-label="환경설정">
-    <nav aria-label="설정 분류"><h2>환경설정</h2><button :aria-current="connectionSection==='files'?'page':undefined" @click="connectionSection='files'">로컬 파일</button><button :aria-current="connectionSection==='appearance'?'page':undefined" @click="connectionSection='appearance'">모양</button><button :aria-current="connectionSection==='downloads'?'page':undefined" @click="connectionSection='downloads'">다운로드</button><button :aria-current="connectionSection==='player'?'page':undefined" @click="connectionSection='player'">재생바</button></nav>
+    <nav aria-label="설정 분류"><h2>환경설정</h2><button :aria-current="connectionSection==='updates'?'page':undefined" @click="connectionSection='updates'">업데이트</button><button :aria-current="connectionSection==='files'?'page':undefined" @click="connectionSection='files'">로컬 파일</button><button :aria-current="connectionSection==='appearance'?'page':undefined" @click="connectionSection='appearance'">모양</button><button :aria-current="connectionSection==='downloads'?'page':undefined" @click="connectionSection='downloads'">다운로드</button><button :aria-current="connectionSection==='player'?'page':undefined" @click="connectionSection='player'">재생바</button></nav>
     <div class="settings-content"><main ref="settingsViewport">
       <template v-if="connectionSection === 'files'">
         <h1>로컬 파일 연동</h1>
         <dl><dt>음악 폴더</dt><dd>{{ library.root || '—' }}</dd><dt>동기화</dt><dd>자동</dd><dt>등록된 음악</dt><dd>{{ library.total }}곡</dd><dt>파일 누락</dt><dd>{{ library.missing }}곡</dd></dl>
         <div class="actions"><button :disabled="!isTauri() || folderBusy" @click="chooseFolder">{{ folderBusy ? '폴더 선택 중' : library.root ? '폴더 변경' : '폴더 연결' }}</button><button v-if="library.root" :disabled="folderBusy" @click="unlinkFolder">연결 해제</button></div>
       </template>
-      <PlayerSettings v-else-if="connectionSection==='player'"/><DownloadSettings v-else-if="connectionSection==='downloads'"/><template v-else><h1>강조색</h1><div class="accents" role="group" aria-label="강조색 선택"><button v-for="item in accents" :key="item.id" :aria-pressed="accent===item.id" @click="accent=item.id"><span class="swatch" :data-accent="item.id"/>{{item.name}}<span class="selected">{{accent===item.id?'✓':''}}</span></button></div></template>
+      <UpdateSettings v-else-if="connectionSection==='updates'"/><PlayerSettings v-else-if="connectionSection==='player'"/><DownloadSettings v-else-if="connectionSection==='downloads'"/><template v-else><h1>강조색</h1><div class="accents" role="group" aria-label="강조색 선택"><button v-for="item in accents" :key="item.id" :aria-pressed="accent===item.id" @click="accent=item.id"><span class="swatch" :data-accent="item.id"/>{{item.name}}<span class="selected">{{accent===item.id?'✓':''}}</span></button></div></template>
     </main><ScrollRail fixed-layout :viewport="settingsViewport" label="설정 내용 위치"/></div>
   </section>
 </template>

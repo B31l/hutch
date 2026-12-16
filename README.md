@@ -78,18 +78,21 @@ python tests/hutch-single-window-ui.py
 
 화면 검사에는 스크립트별 Python·브라우저 자동화 의존성과 실행 중인 테스트 화면 등 추가 준비가 필요합니다. 실제 음원 검사는 별도 파일을 준비해야 합니다.
 
-**2026-12-04 확인:** TypeScript 검사 통과. Rust 일반 검사 51개 통과·1개 실패·3개 제외. 실패 항목은 library::tests::scan_preserves_identity_missing_and_original_bytes의 임시 폴더 경로 단언이며 원인은 아직 확인하지 않았습니다. docs의 과거 통과 기록과 현재 결과를 구분해야 합니다.
+현재 릴리스 검사: 타입 검사 통과, Rust 54개 통과·3개 별도 검사 대상. 업데이트 UI와 미니 플레이어 회귀 검사 통과.
 
-## 로컬 설치와 문서
+## 설치·업데이트 배포
+
+GitHub Releases에서 설치하고 이후 앱 상단 업데이트 버튼 또는 설정 → 업데이트를 사용합니다. 최초 전환은 설치 파일을 한 번 실행해야 합니다.
 
 ```powershell
-yarn local:build
-yarn local:install
+yarn release:patch
+yarn release:build
+# 검증한 소스 커밋 후
+yarn release:publish
 ```
 
-설치·교체 전에는 실사용 앱을 종료합니다. GitHub 소스 업로드만으로 설치된 앱이 업데이트되지는 않습니다.
-
-- [개발·실사용·백업·복구 절차](docs/local-use.md)
+- [GitHub 배포 절차·서명키 관리](docs/github-release.md)
+- [개발·실사용·백업·수동 복구](docs/local-use.md)
 - [성능 점검 기록](docs/performance-2026-11-30.md)
 - [품질 점검 기록](docs/quality-audit-2026-12-01.md)
 

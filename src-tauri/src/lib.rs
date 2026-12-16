@@ -1,5 +1,6 @@
 //! 창·폴더 감시·로컬 재생을 초기화하고 Vue에 필요한 명령만 노출한다.
 mod browser;
+mod updates;
 mod profile_safety;
 mod player_window;
 mod editor_window;
@@ -11,6 +12,8 @@ pub fn run() {
         .plugin(tauri_plugin_single_instance::init(|app, _, _| {
             let _=player_window::player_window_restore(app.clone());
         }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(updates::Updates::default())
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
@@ -58,9 +61,11 @@ pub fn run() {
             app.manage(service);
             library::downloads::start(app.handle(),root.join(".hutch-downloads")).map_err(std::io::Error::other)?;
             profile_safety::commit(&root,&version).map_err(std::io::Error::other)?;
+            updates::initialize(app.handle());
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            updates::update_status,updates::update_check,updates::update_install,
             player_window::player_window_show,player_window::player_window_restore,
             player_window::player_window_finish_restore,player_window::player_window_drag,player_window::player_window_panel,player_window::player_window_settings,
             library::downloads::tools::download_update_tool,

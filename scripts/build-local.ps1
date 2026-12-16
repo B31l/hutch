@@ -16,7 +16,7 @@ try{
  $pattern=if($Verification){"HUTCH Verification_$selected*setup.exe"}else{"HUTCH_$selected*setup.exe"}
  $installer=Get-ChildItem -LiteralPath (Join-Path $target 'release/bundle/nsis') -Filter $pattern|Sort-Object LastWriteTime -Descending|Select-Object -First 1
  if(!$installer){throw '설치 파일을 찾지 못했습니다.'}
- New-Item -ItemType Directory -Force -Path $destination|Out-Null;$copy=Join-Path $destination $installer.Name;Copy-Item -LiteralPath $installer.FullName -Destination $copy
+ New-Item -ItemType Directory -Force -Path $destination|Out-Null;$copy=Join-Path $destination $installer.Name;Copy-Item -LiteralPath $installer.FullName -Destination $copy;if(Test-Path -LiteralPath ($installer.FullName+'.sig')){Copy-Item -LiteralPath ($installer.FullName+'.sig') -Destination ($copy+'.sig')}
  $manifest=[ordered]@{format=1;identifier=$(if($Verification){'com.hutch.verification'}else{$config.identifier});version=$selected;installer=$installer.Name;sha256=(Get-HutchFileHash -LiteralPath $copy -Algorithm SHA256).Hash.ToLowerInvariant();createdUtc=[DateTime]::UtcNow.ToString('o')}
  [IO.File]::WriteAllText((Join-Path $destination 'local-release.json'),($manifest|ConvertTo-Json),(New-Object Text.UTF8Encoding($false)))
  Write-Output "설치본 준비 완료: $destination"
